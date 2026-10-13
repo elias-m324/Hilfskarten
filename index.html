@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tippkarten</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 30px;
+            font-weight: 600;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: #e8e8e8;
+            border: 1px solid #d0d0d0;
+            margin-bottom: 18px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 17px 20px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 600;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header::-webkit-details-marker {
+            display: none;
+        }
+
+        .card-header::after {
+            content: "+";
+            font-size: 22px;
+            font-weight: 400;
+        }
+
+        details[open] .card-header::after {
+            content: "−";
+        }
+
+        .card-content {
+            padding: 0 20px 20px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .card-content p {
+            margin-top: 0;
+        }
+
+        input, textarea, button {
+            font: inherit;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #bdbdbd;
+            border-radius: 3px;
+            background: #ffffff;
+            color: #000000;
+            margin-bottom: 12px;
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: 1px solid #999999;
+            border-radius: 3px;
+            background: #d2d2d2;
+            color: #000000;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #c2c2c2;
+        }
+
+        .timer-link {
+            color: #000000;
+            text-decoration: underline;
+        }
+
+        .timer-link:hover {
+            color: #555555;
+        }
+
+        .success {
+            margin-top: 35px;
+            text-align: center;
+            font-size: 15px;
+            user-select: none;
+        }
+
+        .success span {
+            cursor: default;
+        }
+
+        .admin {
+            margin-top: 45px;
+            padding: 22px;
+            border: 1px dashed #999999;
+            background: #f4f4f4;
+        }
+
+        .admin h2 {
+            font-size: 20px;
+            margin-top: 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .message {
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 25px 15px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Tippkarten</h1>
+
+    <!-- Lösungskarte -->
+    <details class="card" id="solutionCard">
+        <summary class="card-header">Lösung</summary>
+        <div class="card-content">
+
+            <div id="lockedArea">
+                <p>Gib den Code ein, um die Lösung freizuschalten.</p>
+
+                <form id="unlockForm">
+                    <input
+                        type="password"
+                        id="unlockCode"
+                        placeholder="Code eingeben"
+                        inputmode="numeric"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit">Entsperren</button>
+                    <p id="unlockMessage" class="message"></p>
+                </form>
+            </div>
+
+            <div id="solutionArea" class="hidden">
+                <p id="solutionText"></p>
+                <button type="button" id="lockAgain">
+                    Wieder sperren
+                </button>
+            </div>
+
+        </div>
+    </details>
+
+    <!-- Timerkarte -->
+    <details class="card" id="timerCard">
+        <summary class="card-header">Timer</summary>
+        <div class="card-content">
+            <p>Öffne den Timer über diesen Link:</p>
+            <a
+                id="timerLink"
+                class="timer-link"
+                href="https://example.com"
+                target="_blank"
+                rel="noopener noreferrer"
+            >Timer öffnen</a>
+        </div>
+    </details>
+
+    <!-- Doppelklick auf diesen Text öffnet die Bearbeitung -->
+    <p class="success">
+        <span id="secretTrigger" title="Viel Erfolg!">Viel Erfolg!</span>
+    </p>
+
+    <!-- Verstecktes Bearbeitungsmenü -->
+    <section id="adminPanel" class="admin hidden">
+        <h2>Bearbeitungsmenü</h2>
+
+        <form id="adminForm">
+            <label for="newSolution">Inhalt der Lösung:</label>
+            <textarea
+                id="newSolution"
+                placeholder="Lösung hier eingeben..."
+                required
+            ></textarea>
+
+            <label for="newTimerLink">Timer-Link:</label>
+            <input
+                type="url"
+                id="newTimerLink"
+                placeholder="https://dein-timer.de"
+            >
+
+            <button type="submit">Änderungen speichern</button>
+            <button type="button" id="closeAdmin">Schließen</button>
+
+            <p id="saveMessage" class="message"></p>
+        </form>
+    </section>
+
+</div>
+
+<script>
+    // Grundeinstellungen
+    const ACCESS_CODE = "1310";
+
+    const DEFAULT_SOLUTION =
+        "Hier steht die Lösung. Du kannst sie im Bearbeitungsmenü ändern.";
+
+    const DEFAULT_TIMER_LINK = "https://example.com";
+
+    const STORAGE_SOLUTION = "tippkarten_solution";
+    const STORAGE_TIMER = "tippkarten_timer";
+
+    // Daten laden und speichern
+    function loadSolution() {
+        return localStorage.getItem(STORAGE_SOLUTION)
+            ?? DEFAULT_SOLUTION;
+    }
+
+    function loadTimerLink() {
+        return localStorage.getItem(STORAGE_TIMER)
+            ?? DEFAULT_TIMER_LINK;
+    }
+
+    function updateSolutionDisplay() {
+        // textContent verhindert, dass gespeicherter Text als HTML
+        // ausgeführt wird.
+        document.getElementById("solutionText").textContent =
+            loadSolution();
+    }
+
+    function updateTimerDisplay() {
+        const link = document.getElementById("timerLink");
+        const savedUrl = loadTimerLink();
+
+        link.href = savedUrl;
+    }
+
+    updateSolutionDisplay();
+    updateTimerDisplay();
+
+    // Lösung mit Code freischalten
+    document.getElementById("unlockForm")
+        .addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const enteredCode =
+                document.getElementById("unlockCode").value;
+
+            const message =
+                document.getElementById("unlockMessage");
+
+            if (enteredCode === ACCESS_CODE) {
+                document.getElementById("lockedArea")
+                    .classList.add("hidden");
+
+                document.getElementById("solutionArea")
+                    .classList.remove("hidden");
+
+                updateSolutionDisplay();
+
+                message.textContent = "";
+                document.getElementById("unlockCode").value = "";
+            } else {
+                message.textContent = "Falscher Code. Versuche es erneut.";
+            }
+        });
+
+    // Lösung wieder sperren
+    document.getElementById("lockAgain")
+        .addEventListener("click", function() {
+            document.getElementById("solutionArea")
+                .classList.add("hidden");
+
+            document.getElementById("lockedArea")
+                .classList.remove("hidden");
+        });
+
+    // Verstecktes Menü öffnen: Doppelklick auf "Viel Erfolg!"
+    document.getElementById("secretTrigger")
+        .addEventListener("dblclick", function() {
+            const password = prompt(
+                "Bearbeitungsmenü: Admin-Code eingeben"
+            );
+
+            if (password === null) {
+                return;
+            }
+
+            // Standard-Admin-Code: 2468
+            if (password !== "2468") {
+                alert("Falscher Admin-Code.");
+                return;
+            }
+
+            document.getElementById("newSolution").value =
+                loadSolution();
+
+            document.getElementById("newTimerLink").value =
+                loadTimerLink();
+
+            document.getElementById("adminPanel")
+                .classList.remove("hidden");
+
+            document.getElementById("saveMessage").textContent = "";
+
+            document.getElementById("adminPanel")
+                .scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+
+    // Änderungen speichern
+    document.getElementById("adminForm")
+        .addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const solution =
+                document.getElementById("newSolution").value;
+
+            const timerInput =
+                document.getElementById("newTimerLink").value.trim();
+
+            // Nur HTTP- und HTTPS-Links zulassen
+            let safeTimerLink = DEFAULT_TIMER_LINK;
+
+            if (timerInput) {
+                try {
+                    const parsedUrl = new URL(timerInput);
+
+                    if (
+                        parsedUrl.protocol === "https:" ||
+                        parsedUrl.protocol === "http:"
+                    ) {
+                        safeTimerLink = parsedUrl.href;
+                    } else {
+                        throw new Error("Ungültiges Protokoll");
+                    }
+                } catch {
+                    document.getElementById("saveMessage").textContent =
+                        "Bitte gib einen gültigen HTTP- oder HTTPS-Link ein.";
+                    return;
+                }
+            }
+
+            try {
+                localStorage.setItem(STORAGE_SOLUTION, solution);
+                localStorage.setItem(STORAGE_TIMER, safeTimerLink);
+
+                updateSolutionDisplay();
+                updateTimerDisplay();
+
+                document.getElementById("saveMessage").textContent =
+                    "Änderungen wurden gespeichert.";
+
+            } catch (error) {
+                document.getElementById("saveMessage").textContent =
+                    "Speichern fehlgeschlagen. Prüfe deine Browsereinstellungen.";
+            }
+        });
+
+    // Bearbeitungsmenü schließen
+    document.getElementById("closeAdmin")
+        .addEventListener("click", function() {
+          0  document.getElementById("adminPanel")
+                .classList.add("hidden");
+        });
+</script>
+</body>
+</html>
