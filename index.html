@@ -1,432 +1,1028 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tippkarten</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tippkarten</title>
 
-<style>
-*{
-    box-sizing:border-box;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-body{
-    margin:0;
-    padding:40px 20px;
-    font-family:Arial,Helvetica,sans-serif;
-    background:#fff;
-    color:#000;
-}
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #ffffff;
+      color: #222222;
+      font-family: Arial, Helvetica, sans-serif;
+    }
 
-.container{
-    max-width:650px;
-    margin:auto;
-}
+    .container {
+      width: 100%;
+      max-width: 750px;
+      margin: 0 auto;
+    }
 
-h1{
-    font-size:30px;
-    margin-bottom:35px;
-}
+    h1 {
+      margin: 0 0 30px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 600;
+    }
 
-.card{
-    background:#e8e8e8;
-    border:1px solid #d0d0d0;
-    border-radius:4px;
-    overflow:hidden;
-    margin-bottom:18px;
-}
+    .card {
+      width: 100%;
+      margin-bottom: 25px;
+      padding: 0;
+      border: 1px solid #dddddd;
+      border-radius: 12px;
+      background: #ffffff;
+      overflow: hidden;
+    }
 
-.card-header{
-    padding:17px 20px;
-    cursor:pointer;
-    list-style:none;
-    font-size:17px;
-    font-weight:600;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-}
+    .card summary {
+      padding: 22px;
+      cursor: pointer;
+      font-size: 22px;
+      font-weight: 600;
+      list-style-position: inside;
+    }
 
-.card-header::-webkit-details-marker{
-    display:none;
-}
+    .card-content {
+      padding: 10px 24px 28px;
+    }
 
-.card-header::after{
-    content:"+";
-    font-size:22px;
-}
+    .locked-area {
+      text-align: center;
+    }
 
-details[open] .card-header::after{
-    content:"−";
-}
+    .locked-area p {
+      margin: 5px 0 18px;
+      color: #555555;
+      font-size: 16px;
+    }
 
-.card-content{
-    padding:0 20px 20px;
-}
+    .code-display {
+      width: 190px;
+      height: 43px;
+      margin: 0 auto 15px;
+      padding: 9px;
+      border: 1px solid #cccccc;
+      border-radius: 7px;
+      background: #fafafa;
+      text-align: center;
+      font-size: 20px;
+      letter-spacing: 7px;
+    }
 
-input,
-textarea,
-button{
-    font:inherit;
-}
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      justify-content: center;
+      gap: 7px;
+      margin: 0 auto 14px;
+    }
 
-input,
-textarea{
-    width:100%;
-    padding:11px;
-    border:1px solid #bbb;
-    border-radius:3px;
-    margin-bottom:12px;
-}
+    .key {
+      width: 48px;
+      height: 39px;
+      border: 1px solid #dddddd;
+      border-radius: 6px;
+      background: #f7f7f7;
+      color: #333333;
+      font-size: 16px;
+      cursor: pointer;
+    }
 
-textarea{
-    min-height:130px;
-    resize:vertical;
-}
+    .key:hover {
+      background: #eeeeee;
+    }
 
-button{
-    padding:10px 16px;
-    border:1px solid #999;
-    border-radius:3px;
-    background:#d2d2d2;
-    cursor:pointer;
-}
+    .unlock-button {
+      padding: 9px 18px;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      background: #eeeeee;
+      color: #222222;
+      font-size: 14px;
+      cursor: pointer;
+    }
 
-button:hover{
-    background:#c2c2c2;
-}
+    .unlock-button:hover {
+      background: #e2e2e2;
+    }
 
-.timer-link{
-    color:black;
-}
+    .message {
+      min-height: 20px;
+      margin-top: 12px;
+      color: #b00020;
+      font-size: 14px;
+    }
 
-.hidden{
-    display:none;
-}
+    .solution-area {
+      font-size: 17px;
+      line-height: 1.6;
+    }
 
-.success{
-    text-align:center;
-    margin-top:35px;
-}
+    .solution-text {
+      min-height: 50px;
+      margin-bottom: 20px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
 
-.success span{
-    cursor:pointer;
-}
+    .solution-media img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+      border-radius: 8px;
+    }
 
-.admin{
-    margin-top:40px;
-    border:1px dashed #999;
-    background:#f4f4f4;
-    padding:22px;
-}
+    .solution-media iframe {
+      display: block;
+      width: 100%;
+      min-height: 450px;
+      margin: 20px auto;
+      border: 1px solid #dddddd;
+      border-radius: 8px;
+    }
 
-.message{
-    font-size:13px;
-    margin-top:10px;
-}
-</style>
+    .lock-again {
+      display: block;
+      margin: 25px auto 0;
+      padding: 9px 16px;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      background: #f5f5f5;
+      color: #333333;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .lock-again:hover {
+      background: #eaeaea;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .success-area {
+      margin-top: 35px;
+      text-align: center;
+    }
+
+    #secretTrigger {
+      display: inline-block;
+      margin: 0;
+      padding: 5px;
+      color: #777777;
+      font-size: 15px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #secretTrigger:hover {
+      color: #333333;
+      text-decoration: underline;
+    }
+
+    .admin-panel {
+      margin-top: 25px;
+      padding: 24px;
+      border: 1px solid #dddddd;
+      border-radius: 12px;
+      background: #fafafa;
+    }
+
+    .admin-panel h2 {
+      margin: 0 0 22px;
+      font-size: 22px;
+    }
+
+    .admin-section {
+      margin-bottom: 24px;
+    }
+
+    .admin-section label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    textarea,
+    input[type="url"] {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      background: #ffffff;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    input[type="file"] {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .admin-button {
+      margin: 8px 5px 0 0;
+      padding: 9px 14px;
+      border: 1px solid #cccccc;
+      border-radius: 6px;
+      background: #eeeeee;
+      color: #222222;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .admin-button:hover {
+      background: #e2e2e2;
+    }
+
+    .save-button {
+      border-color: #333333;
+      background: #333333;
+      color: #ffffff;
+    }
+
+    .save-button:hover {
+      background: #555555;
+    }
+
+    .preview-area {
+      min-height: 40px;
+      margin-top: 12px;
+      padding: 10px;
+      border: 1px dashed #cccccc;
+      border-radius: 6px;
+      background: #ffffff;
+      overflow-wrap: anywhere;
+    }
+
+    .preview-area img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 10px auto;
+      border-radius: 6px;
+    }
+
+    .preview-area iframe {
+      display: block;
+      width: 100%;
+      min-height: 300px;
+      margin-top: 10px;
+      border: 1px solid #dddddd;
+    }
+
+    .admin-message {
+      min-height: 20px;
+      margin-top: 12px;
+      font-size: 14px;
+      color: #444444;
+    }
+
+    @media (max-width: 500px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      .card summary {
+        padding: 18px;
+        font-size: 20px;
+      }
+
+      .card-content {
+        padding: 8px 16px 22px;
+      }
+
+      .admin-panel {
+        padding: 17px;
+      }
+
+      .solution-media iframe {
+        min-height: 350px;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<div class="container">
+  <main class="container">
 
-<h1>Tippkarten</h1>
+    <h1>Tippkarten</h1>
 
-<!-- Lösung -->
-<details class="card">
-    <summary class="card-header">Lösung</summary>
+    <!-- Lösungskarte -->
+    <details class="card" id="solutionCard">
 
-    <div class="card-content">
+      <summary>Lösung</summary>
 
-        <div id="lockedArea">
+      <div class="card-content">
 
-            <p>Gib den Code ein, um die Lösung freizuschalten.</p>
+        <!-- Gesperrter Bereich -->
+        <div id="lockedArea" class="locked-area">
 
-            <input
-                type="password"
-                id="unlockCode"
-                placeholder="Code eingeben"
-                autocomplete="off"
-            >
+          <p>Bitte gib den Zugangscode ein.</p>
 
-            <button type="button" id="unlockBtn">
-                Entsperren
-            </button>
+          <input
+            type="text"
+            id="unlockCode"
+            class="code-display"
+            readonly
+            autocomplete="off"
+            aria-label="Eingegebener Zugangscode"
+          >
 
-            <p id="unlockMessage" class="message"></p>
+          <!-- Zahlentastatur -->
+          <div class="keypad">
+
+            <button type="button" class="key" data-number="1">1</button>
+            <button type="button" class="key" data-number="2">2</button>
+            <button type="button" class="key" data-number="3">3</button>
+
+            <button type="button" class="key" data-number="4">4</button>
+            <button type="button" class="key" data-number="5">5</button>
+            <button type="button" class="key" data-number="6">6</button>
+
+            <button type="button" class="key" data-number="7">7</button>
+            <button type="button" class="key" data-number="8">8</button>
+            <button type="button" class="key" data-number="9">9</button>
+
+            <button type="button" class="key" id="clearCode">C</button>
+            <button type="button" class="key" data-number="0">0</button>
+            <button type="button" class="key" id="deleteNumber">⌫</button>
+
+          </div>
+
+          <button
+            type="button"
+            class="unlock-button"
+            id="unlockButton"
+          >
+            Entsperren
+          </button>
+
+          <div id="unlockMessage" class="message"></div>
 
         </div>
 
-        <div id="solutionArea" class="hidden">
+        <!-- Sichtbarer Lösungsbereich -->
+        <div id="solutionArea" class="solution-area hidden">
 
-            <p id="solutionText"></p>
+          <div id="solutionText" class="solution-text"></div>
 
-            <button type="button" id="lockAgain">
-                Wieder sperren
-            </button>
+          <div id="solutionMedia" class="solution-media"></div>
+
+          <button
+            type="button"
+            class="lock-again"
+            id="lockAgainButton"
+          >
+            Wieder sperren
+          </button>
 
         </div>
 
+      </div>
+    </details>
+
+    <!-- Geheimer Zugang zum Bearbeitungsmenü -->
+    <div class="success-area">
+      <p
+        id="secretTrigger"
+        role="button"
+        tabindex="0"
+        aria-label="Bearbeitungsmenü öffnen"
+      >
+        Viel Erfolg!
+      </p>
     </div>
-</details>
 
-<!-- Timer -->
-<details class="card">
-    <summary class="card-header">Timer</summary>
+    <!-- Bearbeitungsmenü -->
+    <section id="adminPanel" class="admin-panel hidden">
 
-    <div class="card-content">
+      <h2>Bearbeitungsmenü</h2>
 
-        <p>Öffne den Timer:</p>
+      <!-- Lösungstext bearbeiten -->
+      <div class="admin-section">
 
-        <a
-            id="timerLink"
-            class="timer-link"
-            href="https://example.com"
-            target="_blank"
+        <label for="newSolution">
+          Lösungstext bearbeiten
+        </label>
+
+        <textarea
+          id="newSolution"
+          placeholder="Hier den Lösungstext eingeben ..."
+        ></textarea>
+
+      </div>
+
+      <!-- Bild vom Gerät hochladen -->
+      <div class="admin-section">
+
+        <label for="imageUpload">
+          Bild vom Gerät hochladen
+        </label>
+
+        <input
+          type="file"
+          id="imageUpload"
+          accept="image/*"
         >
-            Timer öffnen
-        </a>
 
-    </div>
-</details>
+        <p>
+          <small>
+            Erlaubt sind Bilddateien bis maximal 2 MB.
+          </small>
+        </p>
 
-<p class="success">
-    <span id="secretTrigger">Viel Erfolg!</span>
-</p>
+      </div>
 
-<!-- Admin -->
-<section id="adminPanel" class="admin hidden">
+      <!-- Bild über URL laden -->
+      <div class="admin-section">
 
-    <h2>Bearbeitungsmenü</h2>
+        <label for="imageURL">
+          Bild über eine URL einfügen
+        </label>
 
-    <label>Lösung:</label>
+        <input
+          type="url"
+          id="imageURL"
+          placeholder="https://beispiel.de/bild.jpg"
+        >
 
-    <textarea id="newSolution"></textarea>
+        <button
+          type="button"
+          class="admin-button"
+          id="loadImageButton"
+        >
+          Bild laden
+        </button>
 
-    <label>Timer-Link:</label>
+      </div>
 
-    <input
-        type="url"
-        id="newTimerLink"
-        placeholder="https://..."
-    >
+      <!-- Website einbetten -->
+      <div class="admin-section">
 
-    <button type="button" id="saveBtn">
-        Änderungen speichern
-    </button>
+        <label for="websiteURL">
+          Website einbetten
+        </label>
 
-    <button type="button" id="closeAdmin">
-        Schließen
-    </button>
+        <input
+          type="url"
+          id="websiteURL"
+          placeholder="https://beispiel.de"
+        >
 
-    <p id="saveMessage" class="message"></p>
+        <button
+          type="button"
+          class="admin-button"
+          id="loadWebsiteButton"
+        >
+          Website laden
+        </button>
 
-</section>
+      </div>
 
-</div>
+      <!-- Medienvorschau -->
+      <div class="admin-section">
 
-<script>
+        <label>Vorschau der ausgewählten Medien</label>
 
-// Einstellungen
+        <div id="adminPreview" class="preview-area">
+          Noch keine Medien ausgewählt.
+        </div>
 
-const ACCESS_CODE = "1310";
-const ADMIN_CODE = "2468";
+        <button
+          type="button"
+          class="admin-button"
+          id="removeMediaButton"
+        >
+          Medien entfernen
+        </button>
 
-const DEFAULT_SOLUTION =
-"Hier steht die Lösung.";
+      </div>
 
-const DEFAULT_TIMER_LINK =
-"https://example.com";
+      <!-- Speichern -->
+      <div class="admin-section">
 
-const STORAGE_SOLUTION =
-"tippkarten_solution";
+        <button
+          type="button"
+          class="admin-button save-button"
+          id="saveButton"
+        >
+          Änderungen speichern
+        </button>
 
-const STORAGE_TIMER =
-"tippkarten_timer";
+        <button
+          type="button"
+          class="admin-button"
+          id="closeAdminButton"
+        >
+          Menü schließen
+        </button>
 
-// Laden
+        <div id="adminMessage" class="admin-message"></div>
 
-function loadSolution(){
-    return localStorage.getItem(STORAGE_SOLUTION)
-        || DEFAULT_SOLUTION;
-}
+      </div>
 
-function loadTimer(){
-    return localStorage.getItem(STORAGE_TIMER)
-        || DEFAULT_TIMER_LINK;
-}
+    </section>
 
-// Anzeigen
+  </main>
 
-function updateSolutionDisplay(){
-    document.getElementById("solutionText").textContent =
-        loadSolution();
-}
+  <script>
+    // ==========================================
+    // EINSTELLUNGEN
+    // ==========================================
 
-function updateTimerDisplay(){
-    document.getElementById("timerLink").href =
-        loadTimer();
-}
+    const ACCESS_CODE = "1310";
 
-updateSolutionDisplay();
-updateTimerDisplay();
+    const SOLUTION_STORAGE_KEY = "tippkarten_solution";
+    const MEDIA_STORAGE_KEY = "tippkarten_media";
 
-// Lösung entsperren
+    const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 
-function unlockSolution(){
+    // ==========================================
+    // ELEMENTE
+    // ==========================================
 
-    const code =
-        document.getElementById("unlockCode").value;
+    const solutionCard = document.getElementById("solutionCard");
 
-    const message =
-        document.getElementById("unlockMessage");
+    const unlockCode = document.getElementById("unlockCode");
+    const lockedArea = document.getElementById("lockedArea");
+    const solutionArea = document.getElementById("solutionArea");
 
-    if(code === ACCESS_CODE){
+    const unlockMessage = document.getElementById("unlockMessage");
 
-        document.getElementById("lockedArea")
-            .classList.add("hidden");
+    const solutionText = document.getElementById("solutionText");
+    const solutionMedia = document.getElementById("solutionMedia");
 
-        document.getElementById("solutionArea")
-            .classList.remove("hidden");
+    const adminPanel = document.getElementById("adminPanel");
+    const secretTrigger = document.getElementById("secretTrigger");
 
-        updateSolutionDisplay();
+    const newSolution = document.getElementById("newSolution");
+    const adminPreview = document.getElementById("adminPreview");
+    const adminMessage = document.getElementById("adminMessage");
 
-        message.textContent = "";
+    let currentMedia = null;
 
-        document.getElementById("unlockCode").value = "";
+    // ==========================================
+    // SPEICHERFUNKTIONEN
+    // ==========================================
 
-    }else{
-
-        message.textContent =
-            "Falscher Code.";
-
+    function loadSolution() {
+      return localStorage.getItem(SOLUTION_STORAGE_KEY) || "";
     }
-}
 
-document.getElementById("unlockBtn")
-    .addEventListener("click", unlockSolution);
+    function loadMedia() {
+      try {
+        const savedMedia = localStorage.getItem(MEDIA_STORAGE_KEY);
 
-document.getElementById("unlockCode")
-    .addEventListener("keydown", function(e){
-
-        if(e.key === "Enter"){
-            unlockSolution();
+        if (!savedMedia) {
+          return null;
         }
+
+        return JSON.parse(savedMedia);
+
+      } catch (error) {
+        console.error("Medien konnten nicht geladen werden:", error);
+        return null;
+      }
+    }
+
+    // ==========================================
+    // ZUGANGSCODE
+    // ==========================================
+
+    function clearCode() {
+      unlockCode.value = "";
+    }
+
+    function addNumber(number) {
+      if (unlockCode.value.length < 10) {
+        unlockCode.value += number;
+      }
+    }
+
+    document.querySelectorAll("[data-number]").forEach(button => {
+      button.addEventListener("click", function() {
+        addNumber(this.dataset.number);
+      });
+    });
+
+    document.getElementById("clearCode").addEventListener("click", function() {
+      clearCode();
+      unlockMessage.textContent = "";
+    });
+
+    document.getElementById("deleteNumber").addEventListener("click", function() {
+      unlockCode.value = unlockCode.value.slice(0, -1);
+      unlockMessage.textContent = "";
+    });
+
+    // ==========================================
+    // LÖSUNG ANZEIGEN
+    // ==========================================
+
+    function renderSolution() {
+
+      solutionText.textContent = loadSolution();
+
+      solutionMedia.innerHTML = "";
+
+      const media = loadMedia();
+
+      if (!media || !media.url) {
+        return;
+      }
+
+      if (media.type === "image") {
+
+        const image = document.createElement("img");
+
+        image.src = media.url;
+        image.alt = "Lösungsbild";
+
+        solutionMedia.appendChild(image);
+
+      } else if (media.type === "website") {
+
+        const iframe = document.createElement("iframe");
+
+        iframe.src = media.url;
+        iframe.title = "Eingebettete Website";
+        iframe.loading = "lazy";
+        iframe.referrerPolicy = "no-referrer";
+
+        solutionMedia.appendChild(iframe);
+      }
+    }
+
+    function unlockSolution() {
+
+      // Code zuerst zwischenspeichern
+      const enteredCode = unlockCode.value;
+
+      // Eingabe sofort löschen – auch bei falschem Code
+      clearCode();
+
+      unlockMessage.textContent = "";
+
+      if (enteredCode === ACCESS_CODE) {
+
+        renderSolution();
+
+        lockedArea.classList.add("hidden");
+        solutionArea.classList.remove("hidden");
+
+      } else {
+
+        unlockMessage.textContent = "Falscher Code.";
+      }
+    }
+
+    document.getElementById("unlockButton").addEventListener("click", unlockSolution);
+
+    // ==========================================
+    // LÖSUNG WIEDER SPERREN
+    // ==========================================
+
+    function lockSolution() {
+
+      clearCode();
+
+      unlockMessage.textContent = "";
+
+      solutionArea.classList.add("hidden");
+      lockedArea.classList.remove("hidden");
+    }
+
+    document.getElementById("lockAgainButton").addEventListener("click", lockSolution);
+
+    // Wenn die Lösungskarte geschlossen wird,
+    // wird die Lösung ebenfalls wieder gesperrt.
+
+    solutionCard.addEventListener("toggle", function() {
+
+      if (!solutionCard.open) {
+        lockSolution();
+      }
 
     });
 
-// Wieder sperren
+    // ==========================================
+    // BEARBEITUNGSMENÜ ÖFFNEN
+    // ==========================================
 
-document.getElementById("lockAgain")
-    .addEventListener("click", function(){
+    function openAdminPanel() {
 
-        document.getElementById("solutionArea")
-            .classList.add("hidden");
+      // Aktuell gespeicherte Inhalte laden
+      newSolution.value = loadSolution();
 
-        document.getElementById("lockedArea")
-            .classList.remove("hidden");
+      currentMedia = loadMedia();
+
+      updateAdminPreview();
+
+      adminMessage.textContent = "";
+
+      // Bearbeitungsmenü sichtbar machen
+      adminPanel.classList.remove("hidden");
+
+      // Zum Menü scrollen
+      adminPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    // Klick auf "Viel Erfolg!"
+    secretTrigger.addEventListener("click", function() {
+      openAdminPanel();
+    });
+
+    // Öffnen auch per Tastatur
+    secretTrigger.addEventListener("keydown", function(event) {
+
+      if (event.key === "Enter" || event.key === " ") {
+
+        event.preventDefault();
+
+        openAdminPanel();
+      }
 
     });
 
-// Admin öffnen (einfacher Klick)
+    // ==========================================
+    // URL PRÜFEN
+    // ==========================================
 
-document.getElementById("secretTrigger")
-    .addEventListener("click", function(){
+    function validURL(value) {
 
-        const password =
-            prompt("Admin-Code eingeben");
+      try {
 
-        if(password === null){
-            return;
-        }
+        const url = new URL(value);
 
-        if(password !== ADMIN_CODE){
+        return url.protocol === "http:" || url.protocol === "https:";
 
-            alert("Falscher Admin-Code.");
+      } catch (error) {
 
-            return;
-        }
+        return false;
+      }
+    }
 
-        document.getElementById("newSolution").value =
-            loadSolution();
+    // ==========================================
+    // MEDIENVORSCHAU
+    // ==========================================
 
-        document.getElementById("newTimerLink").value =
-            loadTimer();
+    function updateAdminPreview() {
 
-        document.getElementById("adminPanel")
-            .classList.remove("hidden");
+      adminPreview.innerHTML = "";
+
+      if (!currentMedia || !currentMedia.url) {
+
+        adminPreview.textContent = "Noch keine Medien ausgewählt.";
+
+        return;
+      }
+
+      if (currentMedia.type === "image") {
+
+        const image = document.createElement("img");
+
+        image.src = currentMedia.url;
+        image.alt = "Bildvorschau";
+
+        adminPreview.appendChild(image);
+
+      } else if (currentMedia.type === "website") {
+
+        const iframe = document.createElement("iframe");
+
+        iframe.src = currentMedia.url;
+        iframe.title = "Website-Vorschau";
+        iframe.loading = "lazy";
+        iframe.referrerPolicy = "no-referrer";
+
+        adminPreview.appendChild(iframe);
+      }
+    }
+
+    // ==========================================
+    // BILD VOM GERÄT HOCHLADEN
+    // ==========================================
+
+    document.getElementById("imageUpload").addEventListener("change", function(event) {
+
+      const file = event.target.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+
+        adminMessage.textContent = "Bitte wähle eine Bilddatei aus.";
+
+        this.value = "";
+
+        return;
+      }
+
+      if (file.size > MAX_IMAGE_SIZE) {
+
+        adminMessage.textContent = "Das Bild darf maximal 2 MB groß sein.";
+
+        this.value = "";
+
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function() {
+
+        currentMedia = {
+          type: "image",
+          url: reader.result
+        };
+
+        updateAdminPreview();
+
+        adminMessage.textContent = "Bild wurde ausgewählt. Bitte noch speichern.";
+
+      };
+
+      reader.onerror = function() {
+
+        adminMessage.textContent = "Das Bild konnte nicht gelesen werden.";
+
+      };
+
+      reader.readAsDataURL(file);
 
     });
 
-// Speichern
+    // ==========================================
+    // BILD ÜBER URL LADEN
+    // ==========================================
 
-document.getElementById("saveBtn")
-    .addEventListener("click", function(){
+    document.getElementById("loadImageButton").addEventListener("click", function() {
 
-        const solution =
-            document.getElementById("newSolution").value;
+      const imageURL = document.getElementById("imageURL").value.trim();
 
-        const timerLink =
-            document.getElementById("newTimerLink")
-            .value.trim();
+      if (!validURL(imageURL)) {
 
-        let finalLink = DEFAULT_TIMER_LINK;
+        adminMessage.textContent = "Bitte gib eine gültige Bild-URL mit http oder https ein.";
 
-        if(timerLink){
+        return;
+      }
 
-            try{
+      currentMedia = {
+        type: "image",
+        url: imageURL
+      };
 
-                const url = new URL(timerLink);
+      updateAdminPreview();
 
-                if(
-                    url.protocol === "http:" ||
-                    url.protocol === "https:"
-                ){
+      adminMessage.textContent = "Bild-URL übernommen. Bitte noch speichern.";
 
-                    finalLink = url.href;
+    });
 
-                }
+    // ==========================================
+    // WEBSITE EINBETTEN
+    // ==========================================
 
-            }catch{
+    document.getElementById("loadWebsiteButton").addEventListener("click", function() {
 
-                document.getElementById("saveMessage")
-                    .textContent =
-                    "Ungültiger Link.";
+      const websiteURL = document.getElementById("websiteURL").value.trim();
 
-                return;
-            }
-        }
+      if (!validURL(websiteURL)) {
 
+        adminMessage.textContent = "Bitte gib eine gültige Website-URL mit http oder https ein.";
+
+        return;
+      }
+
+      currentMedia = {
+        type: "website",
+        url: websiteURL
+      };
+
+      updateAdminPreview();
+
+      adminMessage.textContent = "Website-URL übernommen. Bitte noch speichern.";
+
+    });
+
+    // ==========================================
+    // MEDIEN ENTFERNEN
+    // ==========================================
+
+    document.getElementById("removeMediaButton").addEventListener("click", function() {
+
+      currentMedia = null;
+
+      document.getElementById("imageUpload").value = "";
+      document.getElementById("imageURL").value = "";
+      document.getElementById("websiteURL").value = "";
+
+      updateAdminPreview();
+
+      adminMessage.textContent = "Medien entfernt. Bitte noch speichern.";
+
+    });
+
+    // ==========================================
+    // ÄNDERUNGEN SPEICHERN
+    // ==========================================
+
+    document.getElementById("saveButton").addEventListener("click", function() {
+
+      try {
+
+        // Lösungstext speichern
         localStorage.setItem(
-            STORAGE_SOLUTION,
-            solution
+          SOLUTION_STORAGE_KEY,
+          newSolution.value
         );
 
-        localStorage.setItem(
-            STORAGE_TIMER,
-            finalLink
-        );
+        // Medien speichern
+        if (currentMedia) {
 
-        updateSolutionDisplay();
-        updateTimerDisplay();
+          localStorage.setItem(
+            MEDIA_STORAGE_KEY,
+            JSON.stringify(currentMedia)
+          );
 
-        document.getElementById("saveMessage")
-            .textContent =
-            "Änderungen gespeichert.";
+        } else {
+
+          localStorage.removeItem(MEDIA_STORAGE_KEY);
+        }
+
+        adminMessage.textContent = "Änderungen wurden gespeichert.";
+
+        // Bearbeitungsmenü schließen
+        adminPanel.classList.add("hidden");
+
+      } catch (error) {
+
+        adminMessage.textContent =
+          "Speichern fehlgeschlagen. Möglicherweise ist der Browserspeicher voll.";
+
+        console.error("Speicherfehler:", error);
+      }
 
     });
 
-// Admin schließen
+    // ==========================================
+    // BEARBEITUNGSMENÜ SCHLIESSEN
+    // ==========================================
 
-document.getElementById("closeAdmin")
-    .addEventListener("click", function(){
+    document.getElementById("closeAdminButton").addEventListener("click", function() {
 
-        document.getElementById("adminPanel")
-            .classList.add("hidden");
+      // Nicht gespeicherte Medienänderungen verwerfen
+      currentMedia = loadMedia();
+
+      adminPanel.classList.add("hidden");
+
+      adminMessage.textContent = "";
 
     });
 
-</script>
+    // ==========================================
+    // INITIALISIERUNG
+    // ==========================================
+
+    // Eingabefeld beim Start leeren
+    clearCode();
+
+    // Lösung beim Start immer gesperrt anzeigen
+    lockedArea.classList.remove("hidden");
+    solutionArea.classList.add("hidden");
+
+    // Bearbeitungsmenü beim Start verbergen
+    adminPanel.classList.add("hidden");
+
+  </script>
 
 </body>
 </html>
